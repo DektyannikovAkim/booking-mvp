@@ -1,6 +1,6 @@
 # Architecture decision record (ADR-001): delivery-focused monolith
 
-**Decision (2026-12-24):** one Node.js TypeScript SSR service with built-in SQLite. Use SFA's TypeScript practices and separation of concerns but do not replicate Next/Nest/Postgres services for a local interview prototype. No runtime third-party packages; server forms work without JS. UI and database can be replaced at interfaces if the product grows.
+**Decision (2026-12-24):** one Node.js TypeScript SSR service with built-in SQLite. Separate modules handle HTTP requests, business rules, persistence and webhook delivery. No runtime third-party packages; server forms work without JS. UI and database can be replaced at interfaces if the product grows.
 
 ## Data model
 

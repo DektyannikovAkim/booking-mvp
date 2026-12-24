@@ -1,0 +1,63 @@
+<!doctype html><html lang="ru"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Календарь · Время для вас</title>
+    <meta name="description" content="Простая запись к специалистам и управление расписанием.">
+    <link rel="stylesheet" href="../../public/styles.css">
+  </head><body><nav style="padding:12px;background:#fafafa;text-align:center;font-size:14px">Превью без отправки форм · <a href="home.html">Главная</a> · <a href="calendar.html">Календарь</a> · <a href="client.html">Мои записи</a> · <a href="admin.html">Администратор</a> · <a href="hooks.html">Webhook</a></nav>
+  <div class="site-shell" inert><header class="topbar"><a class="brand"  aria-label="Время для вас, главная">
+    <svg aria-hidden="true" viewBox="0 0 151 53" width="151" height="53">
+      <g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 26V6h11a5 5 0 0 1 0 10H4m11 0h1a5 5 0 0 1 0 10H4 M29 38V16a10 10 0 1 1 10 10 10 10 0 0 1-10-10 M74 24a10.5 10.5 0 1 1 3-8H57 M85 26V6l12 16 12-16v20 M137 26V6h-11a6 6 0 0 0 0 12h11m-10 0-8 8"/>
+      </g>
+      <text x="50" y="46" fill="#687175" font-size="18" letter-spacing="2">для вас</text>
+    </svg>
+  </a><nav class="navigation" aria-label="Главное меню"><a class="nav-link how-link" >Как это работает</a><a class="nav-link" >Войти</a><a  class="button button-small">Создать календарь</a></nav></header>
+  <main id="content"><div class="booking-header"><div><span class="eyebrow">ОНЛАЙН-ЗАПИСЬ</span><h1 class="page-title">Студия танцев</h1>
+      <p class="section-description">Анна Иванова · Групповая запись до 2 чел. · 60 мин</p></div>
+      <span class="timezone"><span class="mini-icon" aria-label="Часовой пояс">◷</span> Europe/Moscow</span></div>
+    <div class="booking-columns"><section><div class="surface calendar-box"><h2>Выберите дату</h2><div class="dates"><a class="date-chip "  >
+      <span>чт</span><strong>24</strong><small>дек.</small></a><a class="date-chip selected"  aria-current="date">
+      <span>пт</span><strong>25</strong><small>дек.</small></a><a class="date-chip "  >
+      <span>сб</span><strong>26</strong><small>дек.</small></a><a class="date-chip "  >
+      <span>вс</span><strong>27</strong><small>дек.</small></a><a class="date-chip "  >
+      <span>пн</span><strong>28</strong><small>дек.</small></a><a class="date-chip "  >
+      <span>вт</span><strong>29</strong><small>дек.</small></a><a class="date-chip "  >
+      <span>ср</span><strong>30</strong><small>дек.</small></a><a class="date-chip "  >
+      <span>чт</span><strong>31</strong><small>дек.</small></a><a class="date-chip "  >
+      <span>пт</span><strong>1</strong><small>янв.</small></a><a class="date-chip "  >
+      <span>сб</span><strong>2</strong><small>янв.</small></a><a class="date-chip "  >
+      <span>вс</span><strong>3</strong><small>янв.</small></a><a class="date-chip "  >
+      <span>пн</span><strong>4</strong><small>янв.</small></a><a class="date-chip "  >
+      <span>вт</span><strong>5</strong><small>янв.</small></a><a class="date-chip "  >
+      <span>ср</span><strong>6</strong><small>янв.</small></a></div>
+      <div class="section-separator"></div><h2>Доступное время</h2><div class="slot-grid">
+    <div class="slot-pill is-full"><strong>09:00</strong><small>Мест нет</small></div>
+
+    <div class="slot-pill "><strong>10:00</strong><small>2 места свободно</small></div>
+
+    <div class="slot-pill "><strong>11:00</strong><small>2 места свободно</small></div>
+
+    <div class="slot-pill "><strong>12:00</strong><small>2 места свободно</small></div>
+
+    <div class="slot-pill "><strong>13:00</strong><small>2 места свободно</small></div>
+
+    <div class="slot-pill "><strong>14:00</strong><small>2 места свободно</small></div>
+
+    <div class="slot-pill "><strong>15:00</strong><small>2 места свободно</small></div>
+
+    <div class="slot-pill "><strong>16:00</strong><small>2 места свободно</small></div>
+
+    <div class="slot-pill "><strong>17:00</strong><small>2 места свободно</small></div>
+  </div></div></section><div class="surface booking-form"><h2>Записаться</h2><p class="section-description">Выберите время и оставьте контактные данные.</p>
+    <form method="post"  class="form-grid">
+
+      <label>Время<select name="start" required><option value="600">10:00 · 2 места свободно</option><option value="660">11:00 · 2 места свободно</option><option value="720">12:00 · 2 места свободно</option><option value="780">13:00 · 2 места свободно</option><option value="840">14:00 · 2 места свободно</option><option value="900">15:00 · 2 места свободно</option><option value="960">16:00 · 2 места свободно</option><option value="1020">17:00 · 2 места свободно</option></select></label>
+      <div class="two-cols"><label>Имя<input name="firstName" minlength="2" maxlength="80" required autocomplete="given-name" value=""></label>
+      <label>Фамилия<input name="lastName" minlength="2" maxlength="80" required autocomplete="family-name" value=""></label></div>
+      <label>Телефон<input type="tel" name="phone" required autocomplete="tel" placeholder="+79991234567" value=""></label>
+      <label>Код подтверждения<input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required value="0000"></label>
+      <button type="submit" class="button button-block">Подтвердить запись <span aria-hidden="true">↗</span></button>
+      <p class="field-note">Продолжительность визита: 60 минут. Код для демонстрации: 0000.</p>
+    </form></div></div></main>
+  <footer class="footer"><span>Время для вас · демонстрационный прототип</span><span>Код подтверждения для тестирования: <strong>0000</strong></span></footer>
+  </div></body></html>

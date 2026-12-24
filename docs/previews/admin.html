@@ -1,0 +1,60 @@
+<!doctype html><html lang="ru"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Администратор · Время для вас</title>
+    <meta name="description" content="Простая запись к специалистам и управление расписанием.">
+    <link rel="stylesheet" href="../../public/styles.css">
+  </head><body><nav style="padding:12px;background:#fafafa;text-align:center;font-size:14px">Превью без отправки форм · <a href="home.html">Главная</a> · <a href="calendar.html">Календарь</a> · <a href="client.html">Мои записи</a> · <a href="admin.html">Администратор</a> · <a href="hooks.html">Webhook</a></nav>
+  <div class="site-shell" inert><header class="topbar"><a class="brand"  aria-label="Время для вас, главная">
+    <svg aria-hidden="true" viewBox="0 0 151 53" width="151" height="53">
+      <g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 26V6h11a5 5 0 0 1 0 10H4m11 0h1a5 5 0 0 1 0 10H4 M29 38V16a10 10 0 1 1 10 10 10 10 0 0 1-10-10 M74 24a10.5 10.5 0 1 1 3-8H57 M85 26V6l12 16 12-16v20 M137 26V6h-11a6 6 0 0 0 0 12h11m-10 0-8 8"/>
+      </g>
+      <text x="50" y="46" fill="#687175" font-size="18" letter-spacing="2">для вас</text>
+    </svg>
+  </a><nav class="navigation" aria-label="Главное меню">
+    <a class="nav-link" >Мои записи</a>
+    <a class="nav-link" >Панель администратора</a>
+    <form method="post"  class="inline-form"><button class="nav-link nav-logout" type="submit">Выйти</button></form>
+  </nav></header>
+  <main id="content"><section class="dashboard-heading"><div><span class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</span>
+      <h1 class="page-title">Студия танцев</h1><p class="section-description">Управляйте расписанием, ссылкой и записями клиентов.</p></div>
+      <a class="button button-outline"  target="_blank" rel="noopener">Открыть календарь ↗</a></section>
+      <div class="link-share"><div><span class="field-note">ВАША ССЫЛКА ДЛЯ КЛИЕНТОВ</span><p><a >/b/iWNad7risQjp</a></p></div><span class="status positive">Активна</span></div>
+      <div class="admin-columns"><section class="surface settings-panel"><h2>Настройки расписания</h2><p class="section-description">Один интервал записи длится ровно 60 минут.</p>
+      <form method="post"  class="form-grid">
+        <fieldset class="no-border"><legend>Рабочие дни и часы</legend><div class="day-list"><div class="day-row"><label class="day-label"><input type="checkbox" name="day_1" checked><span>Понедельник</span></label>
+      <div class="time-pair"><label><span class="sr-only">Начало Понедельник</span><input type="time" name="start_1" value="09:00"></label>
+      <span aria-hidden="true">—</span><label><span class="sr-only">Конец Понедельник</span><input type="time" name="end_1" value="18:00"></label></div></div><div class="day-row"><label class="day-label"><input type="checkbox" name="day_2" checked><span>Вторник</span></label>
+      <div class="time-pair"><label><span class="sr-only">Начало Вторник</span><input type="time" name="start_2" value="09:00"></label>
+      <span aria-hidden="true">—</span><label><span class="sr-only">Конец Вторник</span><input type="time" name="end_2" value="18:00"></label></div></div><div class="day-row"><label class="day-label"><input type="checkbox" name="day_3" checked><span>Среда</span></label>
+      <div class="time-pair"><label><span class="sr-only">Начало Среда</span><input type="time" name="start_3" value="09:00"></label>
+      <span aria-hidden="true">—</span><label><span class="sr-only">Конец Среда</span><input type="time" name="end_3" value="18:00"></label></div></div><div class="day-row"><label class="day-label"><input type="checkbox" name="day_4" checked><span>Четверг</span></label>
+      <div class="time-pair"><label><span class="sr-only">Начало Четверг</span><input type="time" name="start_4" value="09:00"></label>
+      <span aria-hidden="true">—</span><label><span class="sr-only">Конец Четверг</span><input type="time" name="end_4" value="18:00"></label></div></div><div class="day-row"><label class="day-label"><input type="checkbox" name="day_5" checked><span>Пятница</span></label>
+      <div class="time-pair"><label><span class="sr-only">Начало Пятница</span><input type="time" name="start_5" value="09:00"></label>
+      <span aria-hidden="true">—</span><label><span class="sr-only">Конец Пятница</span><input type="time" name="end_5" value="18:00"></label></div></div><div class="day-row"><label class="day-label"><input type="checkbox" name="day_6" checked><span>Суббота</span></label>
+      <div class="time-pair"><label><span class="sr-only">Начало Суббота</span><input type="time" name="start_6" value="09:00"></label>
+      <span aria-hidden="true">—</span><label><span class="sr-only">Конец Суббота</span><input type="time" name="end_6" value="18:00"></label></div></div><div class="day-row"><label class="day-label"><input type="checkbox" name="day_7" ><span>Воскресенье</span></label>
+      <div class="time-pair"><label><span class="sr-only">Начало Воскресенье</span><input type="time" name="start_7" value="09:00"></label>
+      <span aria-hidden="true">—</span><label><span class="sr-only">Конец Воскресенье</span><input type="time" name="end_7" value="18:00"></label></div></div></div></fieldset>
+        <fieldset class="no-border"><legend>Формат записи</legend><div class="radio-cards">
+          <label><input type="radio" name="mode" value="individual" > Индивидуальная · 1 клиент</label>
+          <label><input type="radio" name="mode" value="group" checked> Групповая · несколько клиентов</label>
+        </div></fieldset>
+        <label>Максимальное количество участников в группе<input type="number" name="capacity" min="1" max="100" value="2" required></label>
+        <label>Часовой пояс<select name="timezone"><option value="Europe/Moscow" selected>Europe/Moscow</option><option value="Europe/Madrid" >Europe/Madrid</option><option value="Europe/Berlin" >Europe/Berlin</option><option value="Asia/Almaty" >Asia/Almaty</option><option value="Asia/Yekaterinburg" >Asia/Yekaterinburg</option><option value="UTC" >UTC</option></select></label>
+        <button class="button" type="submit">Сохранить расписание</button>
+      </form></section><aside class="surface info-panel"><span class="eyebrow">ИНТЕГРАЦИЯ</span><h2>Webhook</h2>
+      <p class="section-description">После записи создаётся событие и отправляется во внешнюю систему. Неудачные отправки повторяются.</p>
+      <div class="stat-row"><span>Доставлено</span><strong>3</strong></div><div class="stat-row"><span>Ожидает отправки</span><strong>0</strong></div>
+      <form method="post" ><button type="submit" class="button button-outline button-block">Повторить отправку</button></form>
+      <p class="field-note">Встроенный демонстрационный приёмник доступен в <a >журнале webhook</a>.</p></aside></div>
+      <section class="surface records-panel"><div class="section-header"><h2>Записи клиентов</h2><span class="field-note">До 100 записей · сначала ближайшие</span></div><div class="table-scroll"><table><thead><tr><th>Дата и время</th><th>Клиент</th><th>Телефон</th><th>Статус</th></tr></thead><tbody>
+      <tr><td>25 дек. 2026 г., 09:00 · Europe/Moscow</td><td>Иван Смирнов</td><td>+79990000102</td><td><span class="status positive">Подтверждена</span></td></tr>
+
+      <tr><td>25 дек. 2026 г., 09:00 · Europe/Moscow</td><td>Юлия Орлова</td><td>+79990000103</td><td><span class="status positive">Подтверждена</span></td></tr>
+
+      <tr><td>25 дек. 2026 г., 09:00 · Europe/Moscow</td><td>Мария Петрова</td><td>+79990000101</td><td><span class="status ">Отменена</span></td></tr>
+    </tbody></table></div></section></main>
+  <footer class="footer"><span>Время для вас · демонстрационный прототип</span><span>Код подтверждения для тестирования: <strong>0000</strong></span></footer>
+  </div></body></html>

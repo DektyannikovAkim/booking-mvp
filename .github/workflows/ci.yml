@@ -1,0 +1,27 @@
+name: Booking MVP checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    name: TypeScript + domain + HTTP integration (${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.16.0', 24, 26]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install exact dev dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Strict TypeScript check
+        run: npm run typecheck
+      - name: Unit + integration tests
+        run: npm test
+      - name: Verify dev reload
+        run: npm run test:dev

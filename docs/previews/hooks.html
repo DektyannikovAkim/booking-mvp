@@ -1,0 +1,23 @@
+<!doctype html><html lang="ru"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Webhook · Время для вас</title>
+    <meta name="description" content="Простая запись к специалистам и управление расписанием.">
+    <link rel="stylesheet" href="../../public/styles.css">
+  </head><body><nav style="padding:12px;background:#fafafa;text-align:center;font-size:14px">Превью без отправки форм · <a href="home.html">Главная</a> · <a href="calendar.html">Календарь</a> · <a href="client.html">Мои записи</a> · <a href="admin.html">Администратор</a> · <a href="hooks.html">Webhook</a></nav>
+  <div class="site-shell" inert><header class="topbar"><a class="brand"  aria-label="Время для вас, главная">
+    <svg aria-hidden="true" viewBox="0 0 151 53" width="151" height="53">
+      <g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 26V6h11a5 5 0 0 1 0 10H4m11 0h1a5 5 0 0 1 0 10H4 M29 38V16a10 10 0 1 1 10 10 10 10 0 0 1-10-10 M74 24a10.5 10.5 0 1 1 3-8H57 M85 26V6l12 16 12-16v20 M137 26V6h-11a6 6 0 0 0 0 12h11m-10 0-8 8"/>
+      </g>
+      <text x="50" y="46" fill="#687175" font-size="18" letter-spacing="2">для вас</text>
+    </svg>
+  </a><nav class="navigation" aria-label="Главное меню">
+    <a class="nav-link" >Мои записи</a>
+    <a class="nav-link" >Панель администратора</a>
+    <form method="post"  class="inline-form"><button class="nav-link nav-logout" type="submit">Выйти</button></form>
+  </nav></header>
+  <main id="content"><section class="dashboard-heading"><div><span class="eyebrow">ИНТЕГРАЦИЯ · DEMO</span><h1 class="page-title">Полученные webhook</h1>
+  <p class="section-description">Приёмник проверяет HMAC-подпись и сохраняет события без дублирования.</p></div><a class="button button-outline" >← К расписанию</a></section>
+  <section class="surface records-panel"><div class="webhook-row"><div><strong>booking.created · 2026-12-25 09:00</strong><p class="field-note">Event ID: <code>5f8849c5-a271-4328-9dc2-d35e6b137746</code></p></div><span class="status positive">Принято</span></div><div class="webhook-row"><div><strong>booking.created · 2026-12-25 09:00</strong><p class="field-note">Event ID: <code>d52027e6-f120-4413-bec0-2be0c2a3b7e1</code></p></div><span class="status positive">Принято</span></div><div class="webhook-row"><div><strong>booking.created · 2026-12-25 09:00</strong><p class="field-note">Event ID: <code>0b2ec616-8448-4d6c-b11d-5144f1257e96</code></p></div><span class="status positive">Принято</span></div></section></main>
+  <footer class="footer"><span>Время для вас · демонстрационный прототип</span><span>Код подтверждения для тестирования: <strong>0000</strong></span></footer>
+  </div></body></html>

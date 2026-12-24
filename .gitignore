@@ -1,0 +1,14 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+.DS_Store
+coverage/
+test-results/
+.env.*
+!.env.example
+/booking-cto-mvp.zip
+/docs/previews/*.png

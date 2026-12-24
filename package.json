@@ -1,0 +1,21 @@
+{
+  "name": "booking-cto-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.16.0" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev": "node scripts/dev.mjs",
+    "test:dev": "node scripts/test-dev.mjs",
+    "start": "node --env-file-if-exists=.env dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "seed": "npm run build && node --env-file-if-exists=.env dist/src/seed.js",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "22.16.0",
+    "typescript": "5.8.3"
+  }
+}

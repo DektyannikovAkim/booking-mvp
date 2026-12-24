@@ -60,7 +60,7 @@ test('group booking enforces capacity, prevents duplicates and keeps counter con
 });
 
 test('failure is fully rolled back, including attempted creation of user', () => {
-  const { store, admin } = fixture(1);
+  const { store, admin } = fixture(1, 'individual');
   try {
     book(store, admin.slug, '+79990000002');
     assert.throws(() => book(store, admin.slug, '+79990000003'), { code: 'slot_full' });
@@ -71,7 +71,7 @@ test('failure is fully rolled back, including attempted creation of user', () =>
 });
 
 test('cancellation restores capacity; only booking owner can cancel', () => {
-  const { store, admin } = fixture(1);
+  const { store, admin } = fixture(1, 'individual');
   try {
     const first = book(store, admin.slug, '+79990000002');
     const outsider = store.registerAdmin({ firstName: 'Другой', lastName: 'Человек', phone: '+79990000009' });
@@ -101,7 +101,7 @@ test('schedule updates preserve existing bookings and do not silently cancel the
   try {
     const first = book(store, admin.slug, '+79990000002');
     store.updateSchedule(admin.user_id, {
-      mode: 'group', capacity: 1, timeZone: 'Europe/Moscow', days: [{ weekday: 5, start: 600, end: 720 }]
+      mode: 'group', capacity: 2, timeZone: 'Europe/Moscow', days: [{ weekday: 5, start: 600, end: 720 }]
     });
     assert.equal(store.getBooking(first.bookingId)?.status, 'active');
     assert.equal(store.availability(admin.slug, DATE)[0]?.start, 600);

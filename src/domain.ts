@@ -1,7 +1,6 @@
 /** Pure domain functions: booking rules are independent of HTTP and SQLite. */
 export const SLOT_MINUTES = 60;
 export const BOOKING_HORIZON_DAYS = 30;
-export const CALENDAR_VISIBLE_DAYS = 14;
 export const OTP_DEMO = '0000';
 
 export class DomainError extends Error {
@@ -20,10 +19,14 @@ export function validateName(value: unknown, label: string): string {
   return normalized;
 }
 
+export function stripPhoneFormatting(value: string): string {
+  return value.replace(/[ ()-]/g, '');
+}
+
 export function validatePhone(value: unknown): string {
   if (typeof value !== 'string') throw new DomainError('invalid_phone', 'Укажите телефон');
-  const phone = value.replace(/[ ()-]/g, '');
-  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+  const phone = stripPhoneFormatting(value);
+  if (!/^\+[1-9]\d{7,14}$/.test(phone) || (phone.startsWith('+7') && phone.length !== 12)) {
     throw new DomainError('invalid_phone', 'Телефон в международном формате, например +79991234567');
   }
   return phone;
@@ -139,7 +142,7 @@ export type Schedule = { mode: 'individual' | 'group'; capacity: number; timeZon
 export function validateSchedule(input: Schedule): Schedule {
   if (input.mode !== 'individual' && input.mode !== 'group') throw new DomainError('invalid_mode', 'Неверный формат записи');
   const capacity = input.mode === 'individual' ? 1 : input.capacity;
-  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 100) throw new DomainError('invalid_capacity', 'В группе допускается от 1 до 100 участников');
+  if (!Number.isInteger(capacity) || capacity < (input.mode === 'group' ? 2 : 1) || capacity > 100) throw new DomainError('invalid_capacity', 'В группе допускается от 2 до 100 участников');
   if (input.days.length === 0) throw new DomainError('no_working_days', 'Выберите хотя бы один рабочий день');
   const seen = new Set<number>();
   for (const day of input.days) {

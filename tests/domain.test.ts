@@ -48,6 +48,7 @@ test('schedule validates unique workdays and group capacity', () => {
   assert.equal(validateSchedule(base).capacity, 1);
   assert.throws(() => validateSchedule({ ...base, days: [] }), { code: 'no_working_days' });
   assert.throws(() => validateSchedule({ ...base, days: [base.days[0]!, base.days[0]!] }), { code: 'invalid_weekday' });
+  assert.equal(validateSchedule({ ...base, mode: 'group', capacity: 100 }).capacity, 100);
   assert.throws(() => validateSchedule({ ...base, mode: 'group', capacity: 101 }), { code: 'invalid_capacity' });
   assert.throws(() => validateSchedule({ ...base, days: [{ weekday: 1, start: 540, end: 590 }] }), { code: 'invalid_hours' });
 });

@@ -30,7 +30,13 @@ export function readConfig(env: NodeJS.ProcessEnv) {
       (!secret?.trim() || secret === 'replace-this-with-a-long-random-secret' || secret === 'DEMO-ONLY-unsafe-secret')) {
     throw new Error('Set a custom WEBHOOK_SECRET');
   }
+  const demoPassword = env.DEMO_PASSWORD;
+  if ((host === '0.0.0.0' || base || production || demoPassword !== undefined) &&
+      (!demoPassword || !/^[!-~]{16,128}$/.test(demoPassword) || demoPassword === secret)) {
+    throw new Error('Set a separate DEMO_PASSWORD (16–128 printable ASCII characters without spaces)');
+  }
   return {
+    ...(demoPassword && { demoPassword }),
     host, port, path,
     ...(base && { publicBaseUrl: base.origin }),
     ...(webhook && { webhookUrl: webhook.href }),

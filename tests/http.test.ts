@@ -4,6 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { AddressInfo } from 'node:net';
 import { BookingStore } from '../src/db.js';
 import { makeServer } from '../src/server.js';
+import { readConfig } from '../src/config.js';
 import { localClock } from '../src/domain.js';
 
 const fixedDate = new Date('2026-12-24T09:00:00Z');
@@ -59,6 +60,25 @@ test('HTTP user journey: register, schedule, book, signed webhook, account, canc
     const owner = store.getUserByPhone('+79990000001')!;
     const admin = store.getAdminByUser(owner.id)!;
 
+    // A disabled group-size field is omitted by the browser in individual mode.
+    for (const fields of [{}, { capacity: 'invalid' }] as Record<string, string>[]) {
+      const individual = await post('/admin/settings', {
+        day_5: 'on', start_5: '09:00', end_5: '12:00',
+        mode: 'individual', timezone: 'Europe/Moscow', ...fields
+      });
+      assert.equal(individual.headers.get('location'), '/admin?notice=settings_saved');
+      assert.equal(store.getAdminByUser(owner.id)?.capacity, 1);
+    }
+
+    const invalid = await post('/admin/settings', {
+      day_5: 'on', start_5: '09:00', end_5: '12:00',
+      mode: 'group', capacity: '1', timezone: 'Europe/Moscow'
+    });
+    assert.equal(invalid.headers.get('location'), '/admin?error=invalid_capacity');
+    const panel = await (await get('/admin')).text();
+    assert.match(panel, /Еженедельное расписание/);
+    assert.match(panel, /Выходной/);
+    assert.match(panel, /Управление расписанием/);
     const settings = await post('/admin/settings', {
       day_5: 'on', start_5: '09:00', end_5: '12:00',
       mode: 'group', capacity: '2', timezone: 'Europe/Moscow'
@@ -70,6 +90,24 @@ test('HTTP user journey: register, schedule, book, signed webhook, account, canc
     assert.match(calendarHtml, /09:00/);
     assert.match(calendarHtml, /Тест студия/);
 
+    assert.equal(calendarHtml.match(/class="date-chip/g)?.length, 30);
+    assert.match(calendarHtml, /type="radio" name="start" value="540"/);
+    assert.match(calendarHtml, /name="phone" readonly/);
+    assert.match(calendarHtml, /Сменить аккаунт/);
+    const forgedBooking = await post('/book', {
+      slug: admin.slug, day: '2026-12-25', start: '540',
+      firstName: 'Мария', lastName: 'Петрова', phone: '+79990000002', code: '0000'
+    });
+    assert.match(forgedBooking.headers.get('location')!, /error=account_mismatch/);
+    assert.equal(cookies.get('booking_session'), adminSession);
+    assert.equal(store.availability(admin.slug, '2026-12-25')[0]?.free, 2);
+    assert.equal((await get('/admin')).status, 200);
+    for (const route of ['/register', '/login']) {
+      const mismatch = await post(route, { phone: '+79990000002', code: '0000' });
+      assert.equal(mismatch.headers.get('location'), '/me?error=account_mismatch');
+    }
+    const switched = await post('/logout', { calendar: admin.slug, day: '2026-12-25' });
+    assert.equal(switched.headers.get('location'), '/b/' + admin.slug + '?date=2026-12-25');
     const reserved = await post('/book', {
       slug: admin.slug, day: '2026-12-25', start: '540',
       firstName: 'Мария', lastName: 'Петрова', phone: '+79990000002', code: '0000'
@@ -88,7 +126,10 @@ test('HTTP user journey: register, schedule, book, signed webhook, account, canc
     assert.equal(store.receivedWebhooks(admin.user_id).length, 1);
 
     const personal = await get('/me');
-    assert.match(await personal.text(), /Тест студия/);
+    const personalHtml = await personal.text();
+    assert.match(personalHtml, /Тест студия/);
+    assert.match(personalHtml, /Создать свой календарь/);
+    assert.equal((await get('/admin')).status, 303);
     const cancellation = await post('/cancel', { bookingId: reservations[0]!.id });
     assert.equal(cancellation.headers.get('location'), '/me?notice=cancelled');
     assert.equal(store.availability(admin.slug, '2026-12-25')[0]?.free, 2);
@@ -96,7 +137,8 @@ test('HTTP user journey: register, schedule, book, signed webhook, account, canc
     const forged = await fetch(`${base}/api/webhooks/demo`, { method: 'POST', headers: { 'x-event-id': '00000000-0000-0000-0000-000000000000', 'x-booking-signature': 'sha256=deadbeef' }, body: '{}' });
     assert.equal(forged.status, 401);
 
-    cookies.set('booking_session', adminSession);
+    await post('/logout', {});
+    await post('/login', { phone: owner.phone, code: '0000' });
     assert.match(await (await get('/admin/webhooks')).text(), /Полученные webhook/);
     assert.equal((await get('/admin')).status, 200);
     const signedOut = await post('/logout', {});
@@ -111,4 +153,27 @@ test('HTTP user journey: register, schedule, book, signed webhook, account, canc
 
 test('all slots are in the calendar owner timezone', () => {
   assert.deepEqual(localClock(fixedDate, 'Europe/Moscow'), { day: '2026-12-24', minutes: 720 });
+});
+
+test('network demo requires a password and protects pages and mutations', async () => {
+  const env = { HOST: '0.0.0.0', ALLOW_NETWORK_DEMO: 'true' };
+  assert.throws(() => readConfig(env), /DEMO_PASSWORD/);
+  assert.throws(() => readConfig({ PUBLIC_BASE_URL: 'https://demo.example.org' }), /DEMO_PASSWORD/);
+  assert.throws(() => readConfig({ ...env, DEMO_PASSWORD: 'short' }), /DEMO_PASSWORD/);
+  const options = readConfig({ ...env, DEMO_PASSWORD: 'demo-test-password' });
+  const store = new BookingStore(':memory:');
+  const server = makeServer({ store, ...options });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+  try {
+    assert.equal((await fetch(base)).status, 401);
+    assert.equal((await fetch(base + '/book', { method: 'POST' })).status, 401);
+    for (const password of ['wrong', 'demo-test-password']) {
+      const authorization = 'Basic ' + Buffer.from('demo:' + password).toString('base64');
+      assert.equal((await fetch(base, { headers: { authorization } })).status, password === 'wrong' ? 401 : 200);
+    }
+  } finally {
+    server.close();
+    store.close();
+  }
 });

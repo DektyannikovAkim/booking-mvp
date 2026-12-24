@@ -64,7 +64,7 @@ async function blockedReceiver(t: TestContext) {
   const session = store.createSession(admin.user_id);
   const post = (path: string, fields: Record<string, string> = {}) => fetch(base + path, {
     method: 'POST', redirect: 'manual', body: new URLSearchParams({ ...fields, _csrf: csrf }),
-    headers: { origin: base, cookie: 'booking_csrf=' + csrf + '; booking_session=' + session }
+    headers: { origin: base, cookie: 'booking_csrf=' + csrf + (path.startsWith('/admin/') ? '; booking_session=' + session : '') }
   });
   return { calls, store, admin, post };
 }

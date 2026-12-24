@@ -1,11 +1,11 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { readFileSync } from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { readConfig } from './config.js';
 import { BookingStore, type Admin, type User } from './db.js';
-import { DomainError, localClock, toMinutes, verifyDemoCode, type WorkDay } from './domain.js';
-import { appointments, bookingPage, dashboard, home, layout, login, register, webhooksPage } from './views.js';
+import { DomainError, localClock, stripPhoneFormatting, toMinutes, verifyDemoCode, type WorkDay } from './domain.js';
+import { appointments, bookingPage, dashboard, home, layout, login, phoneScriptHash, register, scheduleScriptHash, webhooksPage } from './views.js';
 import { signatureValid, WebhookDispatcher } from './webhooks.js';
 
 const CONTENT_LIMIT = 16_384;
@@ -16,6 +16,7 @@ const CSS = readFileSync(fileURLToPath(new URL('../../public/styles.css', import
 
 export type ServerConfig = {
   store: BookingStore;
+  demoPassword?: string;
   webhookUrl?: string;
   webhookSecret?: string;
   publicBaseUrl?: string;
@@ -161,12 +162,19 @@ export function makeServer(config: ServerConfig): Server {
     redirect(res, notice === 'registered' ? '/admin?notice=registered' : '/me?notice=booked');
   }
 
+  const expectedAuth = config.demoPassword
+    ? Buffer.from('Basic ' + Buffer.from('demo:' + config.demoPassword).toString('base64'))
+    : undefined;
   const server = createServer(async (req, res) => {
     try {
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('X-Frame-Options', 'DENY');
       res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-      res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'none'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+      const script = req.method === 'GET' && /^(?:\/login|\/register|\/b\/)/.test(req.url ?? '')
+        ? `'sha256-${phoneScriptHash}'`
+        : req.method === 'GET' && /^\/admin(?:\?|$)/.test(req.url ?? '')
+          ? `'sha256-${scheduleScriptHash}'` : "'none'";
+      res.setHeader('Content-Security-Policy', `default-src 'self'; style-src 'self'; script-src ${script}; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`);
       res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
       const host = req.headers.host ?? '127.0.0.1';
       if (config.localOnly && !config.publicBaseUrl &&
@@ -178,6 +186,15 @@ export function makeServer(config: ServerConfig): Server {
       const url = URL.parse(req.url ?? '/', base);
       if (!url) throw new DomainError('invalid_request', 'Некорректный адрес');
       const path = url.pathname;
+      // The internal receiver authenticates requests separately via HMAC.
+      if (expectedAuth && !(path === '/api/webhooks/demo' && req.method === 'POST')) {
+        const supplied = Buffer.from(req.headers.authorization ?? '');
+        if (supplied.length !== expectedAuth.length || !timingSafeEqual(supplied, expectedAuth)) {
+          res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Booking demo"', 'Cache-Control': 'no-store' });
+          res.end('Demo access required');
+          return;
+        }
+      }
       if (path === '/styles.css' && req.method === 'GET') {
         res.writeHead(200, { 'content-type': 'text/css; charset=utf-8', 'cache-control': process.env.NODE_ENV === 'production' ? 'public,max-age=3600' : 'no-cache' });
         res.end(CSS);
@@ -209,7 +226,7 @@ export function makeServer(config: ServerConfig): Server {
       const csrf = ensureCsrf(req, res, secure);
       if (req.method === 'GET') {
         if (path === '/') { respond(res, 200, layout('Главная', home(), user, admin, csrf, url.searchParams)); return; }
-        if (path === '/register') { respond(res, 200, layout('Регистрация', register(csrf), user, admin, csrf, url.searchParams)); return; }
+        if (path === '/register') { respond(res, 200, layout('Регистрация', register(csrf, user), user, admin, csrf, url.searchParams)); return; }
         if (path === '/login') { respond(res, 200, layout('Вход', login(csrf), user, admin, csrf, url.searchParams)); return; }
         if (path === '/admin') {
           if (!admin) { redirect(res, '/login'); return; }
@@ -247,6 +264,15 @@ export function makeServer(config: ServerConfig): Server {
       }
       const data = await formBody(req);
       checkCsrf(req, data, base);
+      if (user && ['/book', '/register', '/login'].includes(path)) {
+        const phone = stripPhoneFormatting(field(data, 'phone'));
+        if (phone !== user.phone) {
+          const slug = field(data, 'slug');
+          const back = path === '/book' && /^[-\w]{1,60}$/.test(slug) ? '/b/' + slug : '/me';
+          redirect(res, back + '?error=account_mismatch');
+          return;
+        }
+      }
       if (path === '/register') {
         try {
           verifyDemoCode(field(data, 'code'));
@@ -271,7 +297,10 @@ export function makeServer(config: ServerConfig): Server {
       if (path === '/logout') {
         store.logout(cookies(req)[SESSION_COOKIE]);
         setCookie(res, SESSION_COOKIE, '', 0, secure);
-        redirect(res, '/?notice=logged_out');
+        const slug = field(data, 'calendar');
+        const day = field(data, 'day');
+        redirect(res, /^[-\w]{1,60}$/.test(slug) && /^\d{4}-\d{2}-\d{2}$/.test(day)
+          ? '/b/' + slug + '?date=' + day : '/?notice=logged_out');
         return;
       }
       if (path === '/admin/settings') {
@@ -283,8 +312,9 @@ export function makeServer(config: ServerConfig): Server {
               weekday, start: toMinutes(field(data, `start_${weekday}`)), end: toMinutes(field(data, `end_${weekday}`))
             });
           }
+          const mode = field(data, 'mode') as 'individual' | 'group';
           store.updateSchedule(owner.user_id, {
-            mode: field(data, 'mode') as 'individual' | 'group', capacity: positiveInt(field(data, 'capacity')),
+            mode, capacity: mode === 'individual' ? 1 : positiveInt(field(data, 'capacity')),
             timeZone: field(data, 'timezone'), days
           });
           redirect(res, '/admin?notice=settings_saved');
